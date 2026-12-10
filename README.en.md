@@ -117,6 +117,7 @@ After starting, a round pen icon appears in the system tray (it may be hidden un
 | 🔵 Blue | Connected, mouse mode (fallback) |
 
 Menu items:
+- **Wireless connection…** (無線連線…): pair over wireless debugging, or connect manually (see "Wireless connection" below)
 - **Follow mouse** (以滑鼠為中心, default): the writing area is centered on the mouse cursor. After you move the physical mouse, the next stroke uses the new position; the area stays fixed while you write
 - **Area size** (區域大小): width of the writing area in follow-mouse mode — 20% / 30% / 40% / 60% of the screen width
 - **Map whole screen** (對應整個螢幕): map the phone to an entire monitor
@@ -134,6 +135,21 @@ Settings are stored in `%APPDATA%\DrawBoard\settings.json`.
 
 Order doesn't matter. The PC host checks for USB devices every 2 seconds and runs `adb reverse tcp:38500 tcp:38500` automatically; the phone app retries the connection every second.
 Unplugging and replugging USB, or restarting either side, reconnects automatically. A green dot in the top-left of the phone app means connected.
+
+### Wireless connection (no USB cable)
+
+Requires Android 11 or later, with the phone and PC on the same Wi-Fi network.
+
+1. Phone: **Developer options → Wireless debugging** → turn it on.
+2. PC: tray → **Wireless connection…** (無線連線…).
+3. Phone: tap **Pair device with pairing code**, then enter the "IP address:port" and 6-digit code shown there into the dialog → **Pair** (配對). You only do this once per PC.
+4. After pairing, the PC host uses mDNS to find the phone on the same Wi-Fi and connects automatically; the phone app then connects by itself.
+
+- Wireless debugging picks a new port every time it is turned on; the host finds the new port automatically, so you don't need to re-enter it.
+- If auto-connect doesn't work, enter the IP address and port shown on the main "Wireless debugging" screen (not the pairing port) in the lower half of the dialog → **Connect** (連線).
+- When both USB and wireless are available, USB is preferred. The tray's adb status shows whether you're on "USB" or "無線" (wireless).
+- Wireless adds a little latency (about 5–20 ms, and less steady) and the screen stream uses more bandwidth; on weak Wi-Fi, lower `StreamFps` in `settings.json` to 15.
+- The phone doesn't charge without USB, so watch the battery during long sessions.
 
 ---
 
@@ -213,6 +229,12 @@ Real pressure values only come from a phone with an active stylus (e.g. S Pen). 
 - Check that the adb line in the tray menu says it is connected.
 - The firewall isn't involved (traffic only goes over 127.0.0.1 and USB). If another program is using port 38500, the menu shows a "cannot listen on port" error. You can change `Port` in `settings.json` (the phone side's port is `PORT` in `Protocol.kt`; both must match).
 
+### Wireless connection fails
+- Make sure the phone and PC are on the same Wi-Fi (guest networks and "AP isolation" on some routers stop devices from seeing each other).
+- Keep the pairing screen open on the phone while pairing; the pairing code and pairing port only work while it's shown.
+- The connection drops when the phone sleeps or changes Wi-Fi; the host reconnects automatically. If the system turned "Wireless debugging" off by itself (common on MIUI), turn it back on in Developer options.
+- Windows Firewall may ask whether adb can access the network the first time; allow it on private networks.
+
 ### High latency / strokes lag behind
 - Plug directly into a USB port on the PC; avoid hubs and extension cables.
 - Turn off battery saver on the phone; some phones lower the touch sampling rate in power-saving mode.
@@ -272,7 +294,8 @@ android-app/app/src/main/java/com/drawboard/pad/
   Protocol.kt       packet encoding
 pc-host/PcHost/
   TrayApp.cs        tray menu and status
-  AdbManager.cs     find adb, watch devices, adb reverse
+  AdbManager.cs     find adb, watch devices, adb reverse, wireless auto-connect
+  WirelessDialog.cs wireless debugging pairing / manual connect dialog
   PadServer.cs      TCP server, packet parsing
   InputRouter.cs    pen / mouse mode switching, scrolling
   PenInjector.cs    PT_PEN synthetic pen injection

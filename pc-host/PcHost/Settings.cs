@@ -35,6 +35,9 @@ sealed class Settings
     /// <summary>JPEG 品質（1~100）。</summary>
     public int StreamQuality { get; set; } = 75;
 
+    /// <summary>最後一次成功的無線偵錯位址（IP:連接埠），沒有 USB 時會先試這個。</summary>
+    public string? LastWirelessAddress { get; set; }
+
     /// <summary>強制使用滑鼠模式（筆注入有問題時可手動切換）。</summary>
     public bool ForceMouse { get; set; }
 

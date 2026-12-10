@@ -41,7 +41,7 @@ sealed class TrayApp : ApplicationContext
         mapper = new ScreenMapper(settings);
         router = new InputRouter(settings, mapper);
         server = new PadServer(settings, mapper, router);
-        adb = new AdbManager(settings.Port, () => server.Connected);
+        adb = new AdbManager(settings, () => server.Connected);
         watcher = new MouseWatcher(() => router.LastInjectTick);
         router.Watcher = watcher;
 
@@ -51,6 +51,7 @@ sealed class TrayApp : ApplicationContext
         menu.Items.Add(phoneItem);
         menu.Items.Add(modeItem);
         menu.Items.Add(areaItem);
+        menu.Items.Add(new ToolStripMenuItem("無線連線…", null, (_, _) => ShowWirelessDialog()));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(followItem);
         menu.Items.Add(sizeMenu);
@@ -134,7 +135,8 @@ sealed class TrayApp : ApplicationContext
         if (server.Connected)
         {
             color = router.ModeByte == Protocol.ModePen ? Color.FromArgb(46, 160, 90) : Color.FromArgb(50, 120, 220);
-            tip = "DrawBoard：已連線 · " + (router.ModeByte == Protocol.ModePen ? "筆模式" : "滑鼠模式");
+            tip = "DrawBoard：已連線 · " + (router.ModeByte == Protocol.ModePen ? "筆模式" : "滑鼠模式") +
+                  (adb.Transport.Length > 0 ? " · " + adb.Transport : "");
         }
         else if (adb.State == AdbState.Ready)
         {
@@ -250,6 +252,25 @@ sealed class TrayApp : ApplicationContext
         mapper.Recompute();
         Log.Info($"寫字區域改為 {mapper.MappedArea}");
         UpdateUi();
+    }
+
+    WirelessDialog? wirelessDialog;
+
+    void ShowWirelessDialog()
+    {
+        if (wirelessDialog != null)
+        {
+            wirelessDialog.Activate();
+            return;
+        }
+        wirelessDialog = new WirelessDialog(adb, settings);
+        wirelessDialog.FormClosed += (_, _) =>
+        {
+            wirelessDialog.Dispose();
+            wirelessDialog = null;
+        };
+        wirelessDialog.Show();
+        wirelessDialog.Activate();
     }
 
     void FlashArea()
