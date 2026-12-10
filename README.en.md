@@ -91,6 +91,10 @@ adb install -r android-app\app\build\outputs\apk\debug\app-debug.apk
 
 ## 4. Start the PC host
 
+**Easiest: double-click `啟動DrawBoard.bat` in the project folder** (the name means "Start DrawBoard"). It builds the PC host first (only recompiling what changed), then starts it, and won't start a second copy if it's already running. If the .NET SDK isn't installed but the host was built before, it just starts it.
+
+Or from the command line:
+
 ```powershell
 cd pc-host
 dotnet run --project PcHost -c Release

@@ -89,6 +89,10 @@ adb install -r android-app\app\build\outputs\apk\debug\app-debug.apk
 
 ## 4. 啟動電腦端
 
+**最簡單：雙擊資料夾裡的 `啟動DrawBoard.bat`。** 它會先建置電腦端（只重新編譯有改過的部分），再啟動程式；已經在執行的話就不會重複啟動。沒有安裝 .NET SDK 但已經建置過，也能直接啟動。
+
+也可以用命令列：
+
 ```powershell
 cd pc-host
 dotnet run --project PcHost -c Release
